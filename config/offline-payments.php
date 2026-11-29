@@ -12,8 +12,8 @@ declare(strict_types=1);
 | single `active => false` and does not require restating the class.
 |
 | Paczkomat note: only the payment-method class lives here. The InPost locker
-| locator (PaczkomatPoint, PaczkomatDeliveryPointSearch, ImportPaczkomatPoints)
-| stays in the host and is its own candidate module.
+| model, picker, points sync and handler are in core45/coreshop-inpost. Payment
+| id 10 is not forced: the host's payment rules offer it for locker orders.
 |
 */
 

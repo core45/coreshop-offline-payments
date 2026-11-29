@@ -17,12 +17,13 @@ the package that proves the template end to end.
 
 ## Paczkomat scope
 
-Only the **payment method** lives here. The InPost locker locator —
-`PaczkomatPoint`, `PaczkomatDeliveryPointSearch`, `ImportPaczkomatPoints` — stays in
-the host and is its own candidate module. The host's checkout branches on
-`PaymentMethodId::Paczkomat` to show the delivery-point selector; that branch must
-tolerate the method being absent, because `$registry->get()` returns null when this
-package is not installed.
+Only the **payment method** lives here. The InPost locker model, picker, points sync and
+shipping handler live in `core45/coreshop-inpost`. Payment id 10 is an ordinary
+pay-on-delivery method: nothing forces it. The host's `PaymentRules` offers it for a locker
+order when `config/coreshop-shipping.php` `payment_rules.on_delivery_by_handler` maps the
+`inpost_locker` handler to 10 and the total is within the handler's COD limit. The host must
+tolerate the method being absent, because `$registry->get()` returns null when this package
+is not installed.
 
 ## Configuration
 
@@ -76,9 +77,8 @@ Two methods need something extra before they're actually usable:
   saved change can take up to a minute to reach checkout. `company-bank-no` is read by
   the checkout and order views but is not part of the "Bank Details" settings group and
   has no seeded value — unconfirmed whether anything currently sets it.
-- **Paczkomat** — this package only registers the payment method. The InPost locker
-  locator it depends on (`PaczkomatPoint`, `PaczkomatDeliveryPointSearch`,
-  `ImportPaczkomatPoints`, see "Paczkomat scope" above) lives in the host and must be
+- **Paczkomat** — this package only registers the payment method. The locker locator and
+  handler are in `core45/coreshop-inpost` (see "Paczkomat scope" above) and must be
   installed separately.
 
 ### Verifying the install
