@@ -13,9 +13,10 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Paczkomat payment method.
  *
- * Polish parcel locker delivery service (InPost Paczkomaty).
- * This is a "special" payment method that changes the checkout flow
- * to show delivery point selection instead of the standard address form.
+ * Pay at the parcel locker (BLIK or card, InPost Paczkomaty). An ordinary selectable
+ * pay-on-delivery method: whether it is offered is decided by the host's payment rules
+ * (config coreshop-shipping.payment_rules), not by this class. It does not force locker
+ * selection; the delivery-point choice belongs to the shipping step.
  */
 final class PaczkomatPaymentMethod extends AbstractPaymentMethod implements ProcessablePaymentMethodInterface
 {
@@ -31,7 +32,7 @@ final class PaczkomatPaymentMethod extends AbstractPaymentMethod implements Proc
 
     public function getRemarks(): string
     {
-        return __('Pay with Paczkomat.');
+        return __('Pay at the parcel locker (BLIK or card).');
     }
 
     public function isOnline(): bool

@@ -9,7 +9,7 @@ The six payment methods that take no money online, for Coreshop.
 | 4 | Leasing | |
 | 7 | Cash | POS only |
 | 8 | Card terminal | POS only |
-| 10 | Paczkomat | `isSpecial()` is true; checkout shows delivery-point selection |
+| 10 | Paczkomat | Pay at the parcel locker; an ordinary pay-on-delivery method offered by the host's config payment rules |
 
 Each one stores the order session id and redirects to the checkout success page.
 There are no controllers, no routes and no webhooks — which is exactly why this is
