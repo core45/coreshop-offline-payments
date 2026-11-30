@@ -16,10 +16,17 @@
     ],
     "require": {
         "php": "^8.4",
-        "core45/coreshop-payments-core": "@dev",
+        "core45/coreshop-payments-core": "^1.0",
         "illuminate/http": "^13.0",
         "illuminate/support": "^13.0"
     },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:core45/coreshop-payments-core.git",
+            "no-api": true
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Core45\\OfflinePayments\\": "src/"
