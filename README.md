@@ -5,7 +5,7 @@ The six payment methods that take no money online, for Coreshop.
 | ID | Method | Notes |
 |---|---|---|
 | 2 | Cash on delivery | |
-| 3 | Bank transfer | `isBankTransfer()` is true; checkout renders the shop's bank details |
+| 3 | Bank transfer | `isBankTransfer()` is true; the host's checkout is expected to render its bank details |
 | 4 | Leasing | |
 | 7 | Cash | POS only |
 | 8 | Card terminal | POS only |
@@ -19,7 +19,7 @@ the package that proves the template end to end.
 
 Only the **payment method** lives here. The InPost locker model, picker, points sync and
 shipping handler live in `core45/coreshop-inpost`. Payment id 10 is an ordinary
-pay-on-delivery method: nothing forces it. The host's `PaymentRules` offers it for a locker
+pay-on-delivery method: nothing forces it. A host payment-rules service offers it for a locker
 order when `config/coreshop-shipping.php` `payment_rules.on_delivery_by_handler` maps the
 `inpost_locker` handler to 10 and the total is within the handler's COD limit. The host must
 tolerate the method being absent, because `$registry->get()` returns null when this package
@@ -51,7 +51,7 @@ for, no gateway account to create, and no webhook to wire up.
 
 No `loadTranslationsFrom()` either: the six display names stay on the plain `__()`
 keys they've always used and resolve against the host's `lang/<locale>.json`
-(`src/OfflinePaymentsServiceProvider.php:66-69`).
+(see the comment at the end of `OfflinePaymentsServiceProvider::boot()`).
 
 ```dotenv
 OFFLINE_COD_ENABLED=true
@@ -64,19 +64,11 @@ OFFLINE_PACZKOMAT_ENABLED=true
 
 Two methods need something extra before they're actually usable:
 
-- **Bank transfer** — checkout renders `config('system-settings.company-bank-name')`,
-  `company-bank-no`, `company-bank-iban` and `company-bank-bic`
-  (`resources/views/front/checkout/success.blade.php`). None of that comes from this
-  package. The chain: an operator edits the admin panel's Manage Settings → "Bank
-  Details" group (`app/Filament/Pages/ManageSettings.php`), which writes `SystemSetting`
-  rows in the `system_settings` table; the separate `core45/system-settings-db` package
-  loads every row into `config('system-settings.*')` on each request, cached for
-  `config('system-settings-db.cache-ttl')` seconds (default 60) —
-  `vendor/core45/system-settings-db/src/SystemSettingsDBServiceProvider.php:16-34`. So
-  an operator must fill in at least the bank name, IBAN and BIC in that panel, and a
-  saved change can take up to a minute to reach checkout. `company-bank-no` is read by
-  the checkout and order views but is not part of the "Bank Details" settings group and
-  has no seeded value — unconfirmed whether anything currently sets it.
+- **Bank transfer** — this package ships no bank details. Host duty: the checkout success
+  and order views must show the shop's account data when `isBankTransfer()` is true, and the
+  operator must have entered it (name, account number, IBAN, BIC). Where that data is
+  stored is the host's choice; check its own docs for the settings screen and any config
+  cache delay before a saved change reaches checkout.
 - **Paczkomat** — this package only registers the payment method. The locker locator and
   handler are in `core45/coreshop-inpost` (see "Paczkomat scope" above) and must be
   installed separately.
@@ -88,8 +80,8 @@ Two methods need something extra before they're actually usable:
 - `php artisan tinker --execute 'dump(app(Core45\Payments\PaymentMethodRegistry::class)->toArrayAll());'` —
   confirms all six method IDs (2, 3, 4, 7, 8, 10) resolve to a registered class, with
   their `name`, `active` and `show_on_frontend` state.
-- `php artisan test --compact tests/Feature/PaymentMethodRegistryTest.php` — exercises
-  registration, the online/offline split, `isBankTransfer()` and `isSpecial()`.
+- The registry behaviour is covered by the host's test suite (see the payments-core
+  `tests/README.md`); this package has no tests of its own.
 
 ## License
 
